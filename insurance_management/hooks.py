@@ -7,6 +7,34 @@ app_license = "mit"
 
 # Apps
 # ------------------
+after_install = "insurance_management.setup.after_install"
+
+permission_query_conditions = {
+    "Insurance Application": "insurance_management.permissions.get_permission_query_conditions_insurance_application",
+    "Insurance Claim": "insurance_management.permissions.get_permission_query_conditions_insurance_claim",
+}
+
+has_permission = {
+    "Insurance Application": "insurance_management.permissions.has_permission_insurance_application",
+    "Insurance Claim": "insurance_management.permissions.has_permission_insurance_claim",
+}
+
+# Portal Configuration
+website_route_rules = [
+    {"from_route": "/insurance-portal", "to_route": "insurance_portal"},
+]
+
+# Add portal menu items
+standard_portal_menu_items = [
+    {"title": "Insurance Applications", "route": "/my-applications", "reference_doctype": "Insurance Application", "role": "Customer"},
+    {"title": "Insurance Claims", "route": "/my-claims", "reference_doctype": "Insurance Claim", "role": "Customer"},
+]
+
+# Portal permissions
+has_website_permission = {
+    "Insurance Application": "insurance_management.permissions.has_website_permission_insurance_application",
+    "Insurance Claim": "insurance_management.permissions.has_website_permission_insurance_claim",
+}
 
 # required_apps = []
 

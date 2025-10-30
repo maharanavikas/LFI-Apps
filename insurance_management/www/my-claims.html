@@ -1,0 +1,65 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>{{ _("My Insurance Claims") }}</h2>
+        <a href="/new-insurance-claim" class="btn btn-success">
+            <i class="fa fa-plus"></i> {{ _("New Claim") }}
+        </a>
+    </div>
+    
+    {% if claims %}
+    <div class="row">
+        {% for claim in claims %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="card-title mb-0">{{ claim.name }}</h5>
+                        <span class="badge bg-{{ 'success' if claim.current_stage == 'Granted' else 'primary' if claim.current_stage == 'Applied' else 'info' if claim.current_stage in ['Verified', 'Reviewed'] else 'secondary' if claim.current_stage == 'Closed' else 'danger' }}">
+                            {{ claim.current_stage }}
+                        </span>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <strong>{{ _("Policy:") }}</strong> {{ claim.insurance_application }}
+                    </div>
+                    <div class="mb-2">
+                        <strong>{{ _("Insurance Type:") }}</strong> {{ claim.insurance_type }}
+                    </div>
+                    <div class="mb-2">
+                        <strong>{{ _("Claim Amount:") }}</strong> {{ frappe.format_value(claim.claim_amount, {'fieldtype': 'Currency'}) }}
+                    </div>
+                    {% if claim.approved_amount %}
+                    <div class="mb-2">
+                        <strong>{{ _("Approved Amount:") }}</strong> 
+                        <span class="text-success">{{ frappe.format_value(claim.approved_amount, {'fieldtype': 'Currency'}) }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="mb-2">
+                        <strong>{{ _("Claim Date:") }}</strong> {{ frappe.format_date(claim.claim_date) }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>{{ _("Reason:") }}</strong> {{ claim.reason[:50] }}{{ '...' if claim.reason|length > 50 else '' }}
+                    </div>
+                    
+                    <a href="/app/insurance-claim/{{ claim.name }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fa fa-eye"></i> {{ _("View Details") }}
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <h5>{{ _("No Claims Yet") }}</h5>
+        <p>{{ _("You haven't submitted any insurance claims yet.") }}</p>
+        <a href="/new-insurance-claim" class="btn btn-success">
+            <i class="fa fa-plus"></i> {{ _("Submit Your First Claim") }}
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

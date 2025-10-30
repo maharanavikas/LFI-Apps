@@ -1,0 +1,259 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2024-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "claimant",
+  "claimant_name",
+  "email",
+  "column_break_2",
+  "claim_date",
+  "claim_status",
+  "current_stage",
+  "section_break_5",
+  "insurance_application",
+  "insurance_type",
+  "policy_amount",
+  "column_break_8",
+  "claim_amount",
+  "approved_amount",
+  "section_break_10",
+  "reason",
+  "description",
+  "section_break_12",
+  "approval_stages",
+  "section_break_14",
+  "granted_date",
+  "granted_by",
+  "rejection_reason",
+  "attachments_section",
+  "supporting_documents"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "INS-CLM-.YYYY.-",
+   "reqd": 1
+  },
+  {
+   "fieldname": "claimant",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Claimant",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "claimant.customer_name",
+   "fieldname": "claimant_name",
+   "fieldtype": "Data",
+   "label": "Claimant Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "claimant.email_id",
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "claim_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Claim Date",
+   "reqd": 1
+  },
+  {
+   "default": "Open",
+   "fieldname": "claim_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Claim Status",
+   "options": "Open\\nClosed",
+   "reqd": 1
+  },
+  {
+   "default": "Applied",
+   "fieldname": "current_stage",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Current Stage",
+   "options": "Applied\\nVerified\\nReviewed\\nGranted\\nClosed\\nRejected",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_5",
+   "fieldtype": "Section Break",
+   "label": "Insurance Details"
+  },
+  {
+   "fieldname": "insurance_application",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Insurance Application",
+   "options": "Insurance Application",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "insurance_application.insurance_type",
+   "fieldname": "insurance_type",
+   "fieldtype": "Data",
+   "label": "Insurance Type",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "insurance_application.policy_amount",
+   "fieldname": "policy_amount",
+   "fieldtype": "Currency",
+   "label": "Policy Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "claim_amount",
+   "fieldtype": "Currency",
+   "label": "Claim Amount",
+   "reqd": 1
+  },
+  {
+   "fieldname": "approved_amount",
+   "fieldtype": "Currency",
+   "label": "Approved Amount"
+  },
+  {
+   "fieldname": "section_break_10",
+   "fieldtype": "Section Break",
+   "label": "Claim Information"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason for Claim",
+   "reqd": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Detailed Description"
+  },
+  {
+   "fieldname": "section_break_12",
+   "fieldtype": "Section Break",
+   "label": "Approval Stages"
+  },
+  {
+   "fieldname": "approval_stages",
+   "fieldtype": "Table",
+   "label": "Approval Stage Users",
+   "options": "Approval Stage User"
+  },
+  {
+   "fieldname": "section_break_14",
+   "fieldtype": "Section Break",
+   "label": "Grant Information"
+  },
+  {
+   "fieldname": "granted_date",
+   "fieldtype": "Date",
+   "label": "Granted Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "granted_by",
+   "fieldtype": "Link",
+   "label": "Granted By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.current_stage=='Rejected'",
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Rejection Reason"
+  },
+  {
+   "fieldname": "attachments_section",
+   "fieldtype": "Section Break",
+   "label": "Attachments"
+  },
+  {
+   "fieldname": "supporting_documents",
+   "fieldtype": "Text",
+   "label": "Supporting Documents"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Insurance Management",
+ "name": "Insurance Claim",
+ "naming_rule": "",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Insurance Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Insurance Staff",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Customer"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "track_seen": 1
+}

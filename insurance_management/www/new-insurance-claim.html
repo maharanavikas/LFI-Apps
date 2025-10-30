@@ -1,0 +1,141 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">{{ _("New Insurance Claim") }}</h4>
+                </div>
+                <div class="card-body">
+                    {% if granted_applications %}
+                    <form id="insurance-claim-form">
+                        <input type="hidden" id="customer" value="{{ customer }}">
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ _("Claimant Name") }}</label>
+                            <input type="text" class="form-control" value="{{ customer_name }}" disabled>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ _("Select Insurance Policy") }} <span class="text-danger">*</span></label>
+                            <select class="form-control" id="insurance_application" required>
+                                <option value="">{{ _("Select Insurance") }}</option>
+                                {% for app in granted_applications %}
+                                <option value="{{ app.name }}" data-type="{{ app.insurance_type }}" data-amount="{{ app.policy_amount }}">
+                                    {{ app.name }} - {{ app.insurance_type }} ({{ frappe.format_value(app.policy_amount, {'fieldtype': 'Currency'}) }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ _("Claim Amount") }} <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="claim_amount" min="0" step="0.01" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ _("Policy Amount") }}</label>
+                                <input type="text" class="form-control" id="policy_amount_display" disabled>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ _("Reason for Claim") }} <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="reason" rows="3" required placeholder="{{ _('Brief reason for the claim...') }}"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ _("Detailed Description") }}</label>
+                            <textarea class="form-control" id="description" rows="4" placeholder="{{ _('Provide detailed information about your claim...') }}"></textarea>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            {{ _("Please ensure you have all supporting documents ready. You may be asked to provide them during verification.") }}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg" id="submit-btn">
+                                <i class="fa fa-check"></i> {{ _("Submit Claim") }}
+                            </button>
+                            <a href="/my-claims" class="btn btn-secondary">
+                                <i class="fa fa-arrow-left"></i> {{ _("Back to My Claims") }}
+                            </a>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <h5>{{ _("No Granted Insurance Policies") }}</h5>
+                        <p>{{ _("You don't have any granted insurance policies yet. Please apply for insurance first.") }}</p>
+                        <a href="/new-insurance-application" class="btn btn-primary">
+                            {{ _("Apply for Insurance") }}
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update policy amount display when insurance is selected
+document.getElementById('insurance_application')?.addEventListener('change', function() {
+    const selected = this.options[this.selectedIndex];
+    const policyAmount = selected.getAttribute('data-amount');
+    document.getElementById('policy_amount_display').value = frappe.format_value(policyAmount, {'fieldtype': 'Currency'});
+});
+
+document.getElementById('insurance-claim-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Submitting...';
+    
+    const data = {
+        claimant: document.getElementById('customer').value,
+        insurance_application: document.getElementById('insurance_application').value,
+        claim_amount: document.getElementById('claim_amount').value,
+        reason: document.getElementById('reason').value,
+        description: document.getElementById('description').value,
+        claim_date: frappe.datetime.get_today(),
+        current_stage: 'Applied',
+        claim_status: 'Open'
+    };
+    
+    frappe.call({
+        method: 'frappe.client.insert',
+        args: {
+            doc: {
+                doctype: 'Insurance Claim',
+                ...data
+            }
+        },
+        callback: function(r) {
+            if (r.message) {
+                frappe.msgprint({
+                    title: __('Success'),
+                    indicator: 'green',
+                    message: __('Insurance claim submitted successfully!')
+                });
+                setTimeout(function() {
+                    window.location.href = '/my-claims';
+                }, 2000);
+            }
+        },
+        error: function(r) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa fa-check"></i> Submit Claim';
+            frappe.msgprint({
+                title: __('Error'),
+                indicator: 'red',
+                message: __('Failed to submit claim. Please try again.')
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

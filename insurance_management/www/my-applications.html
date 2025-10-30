@@ -1,0 +1,63 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>{{ _("My Insurance Applications") }}</h2>
+        <a href="/new-insurance-application" class="btn btn-primary">
+            <i class="fa fa-plus"></i> {{ _("New Application") }}
+        </a>
+    </div>
+    
+    {% if applications %}
+    <div class="row">
+        {% for app in applications %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="card-title mb-0">{{ app.name }}</h5>
+                            <span class="badge bg-{{ 'success' if app.current_stage == 'Granted' else 'primary' if app.current_stage == 'Applied' else 'warning' if app.current_stage in ['Reviewed', 'Approved'] else 'danger' }}">
+                            {{ app.current_stage }}
+                        </span>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <strong>{{ _("Insurance Type:") }}</strong> {{ app.insurance_type }}
+                    </div>
+                    <div class="mb-2">
+                        <strong>{{ _("Policy Amount:") }}</strong> {{ frappe.format_value(app.policy_amount, {'fieldtype': 'Currency'}) }}
+                    </div>
+                    <div class="mb-2">
+                        <strong>{{ _("Duration:") }}</strong> {{ app.duration }} {{ _("year(s)") }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>{{ _("Application Date:") }}</strong> {{ frappe.format_date(app.application_date) }}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <a href="/app/insurance-application/{{ app.name }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fa fa-eye"></i> {{ _("View Details") }}
+                        </a>
+                        {% if app.current_stage == 'Granted' %}
+                        <a href="/new-insurance-claim?application={{ app.name }}" class="btn btn-sm btn-success">
+                            <i class="fa fa-file-invoice"></i> {{ _("File Claim") }}
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <h5>{{ _("No Applications Yet") }}</h5>
+        <p>{{ _("You haven't submitted any insurance applications yet.") }}</p>
+        <a href="/new-insurance-application" class="btn btn-primary">
+            <i class="fa fa-plus"></i> {{ _("Submit Your First Application") }}
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
